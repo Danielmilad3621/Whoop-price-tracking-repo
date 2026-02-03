@@ -1,0 +1,9 @@
+{
+  "name": "My Dashboard",
+  "short_name": "Dashboard",
+  "description": "Personal dashboard for WHOOP prices, property listings, and weather",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f14",
+  "theme_color": "#3b82f6"
+}

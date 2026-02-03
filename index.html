@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>My Dashboard</title>
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f14;
+            --bg-secondary: #1a1a24;
+            --bg-card: #22222e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-orange: #f97316;
+            --accent-purple: #8b5cf6;
+            --border-color: #2a2a3a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header-time {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .refresh-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .refresh-btn:active {
+            background: var(--bg-secondary);
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Weather Card */
+        .weather-card {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .weather-location {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .weather-temp {
+            font-size: 56px;
+            font-weight: 300;
+        }
+
+        .weather-icon {
+            font-size: 64px;
+        }
+
+        .weather-details {
+            display: flex;
+            gap: 20px;
+            margin-top: 16px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .weather-detail {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .icon {
+            font-size: 20px;
+        }
+
+        /* WHOOP Card */
+        .whoop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .whoop-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .whoop-card.peak {
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .whoop-card.life {
+            border-left: 4px solid var(--accent-purple);
+        }
+
+        .whoop-plan-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .whoop-price {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .whoop-unit {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .whoop-updated {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        /* Property Listings */
+        .listings-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .listing-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .listing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .listing-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .listing-badge {
+            background: var(--accent-blue);
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .listing-badge.new {
+            background: var(--accent-orange);
+        }
+
+        .listing-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .listing-address {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .listing-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .listing-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .listing-link {
+            display: block;
+            text-align: center;
+            background: var(--bg-secondary);
+            color: var(--accent-blue);
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        .listing-link:active {
+            background: var(--bg-card);
+        }
+
+        /* Stats Summary */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Loading State */
+        .loading-skeleton {
+            background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-secondary) 50%, var(--bg-card) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Error State */
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Last Updated Footer */
+        .last-updated {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 24px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Pull to refresh indicator */
+        .pull-indicator {
+            text-align: center;
+            padding: 12px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            body {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pull-indicator" id="pullIndicator">↓ Pull to refresh</div>
+    
+    <header class="header">
+        <div>
+            <h1>📊 Dashboard</h1>
+            <div class="header-time" id="currentTime"></div>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Refresh
+        </button>
+    </header>
+
+    <!-- Weather Section -->
+    <div class="weather-card" id="weatherCard">
+        <div class="weather-location" id="weatherLocation">Dublin, Ireland</div>
+        <div class="weather-main">
+            <div class="weather-temp" id="weatherTemp">--°</div>
+            <div class="weather-icon" id="weatherIcon">🌤️</div>
+        </div>
+        <div class="weather-details">
+            <div class="weather-detail">
+                <span>💧</span>
+                <span id="weatherHumidity">--%</span>
+            </div>
+            <div class="weather-detail">
+                <span>💨</span>
+                <span id="weatherWind">-- km/h</span>
+            </div>
+            <div class="weather-detail">
+                <span>🌡️</span>
+                <span id="weatherFeels">Feels --°</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- WHOOP Section -->
+    <div class="section-title">
+        <span class="icon">⌚</span>
+        WHOOP Membership Prices
+    </div>
+    <div class="whoop-container" id="whoopContainer">
+        <div class="whoop-card peak">
+            <div class="whoop-plan-name">Peak</div>
+            <div class="whoop-price loading-skeleton" style="height: 32px; width: 80px;"></div>
+        </div>
+        <div class="whoop-card life">
+            <div class="whoop-plan-name">Life</div>
+            <div class="whoop-price loading-skeleton" style="height: 32px; width: 80px;"></div>
+        </div>
+    </div>
+
+    <!-- Property Listings Section -->
+    <div class="section-title">
+        <span class="icon">🏠</span>
+        Property Listings
+    </div>
+    
+    <div class="stats-row" id="listingsStats">
+        <div class="stat-card">
+            <div class="stat-value" id="totalListings">--</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="minPrice">--</div>
+            <div class="stat-label">Min Price</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="avgPrice">--</div>
+            <div class="stat-label">Avg Price</div>
+        </div>
+    </div>
+
+    <div class="listings-container" id="listingsContainer">
+        <div class="listing-card">
+            <div class="loading-skeleton" style="height: 100px;"></div>
+        </div>
+    </div>
+
+    <div class="last-updated">
+        Last updated: <span id="lastUpdated">--</span>
+    </div>
+
+    <script>
+        // ============================================
+        // YOUR SUPABASE CONFIGURATION
+        // ============================================
+        const CONFIG = {
+            SUPABASE_URL: 'https://evnjmihpyqysxirfkkbj.supabase.co',
+            SUPABASE_ANON_KEY: 'sb_publishable_RpqiFWx5AX9z8ut0-f1wew_QsxHMtw-',
+            WEATHER_CITY: 'Dublin',
+            WEATHER_COUNTRY: 'IE',
+            WEATHER_LAT: 53.3498,
+            WEATHER_LON: -6.2603
+        };
+        // ============================================
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('currentTime').textContent = now.toLocaleDateString('en-IE', options);
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // Weather icon mapping
+        function getWeatherIcon(code) {
+            const icons = {
+                0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
+                45: '🌫️', 48: '🌫️',
+                51: '🌧️', 53: '🌧️', 55: '🌧️',
+                61: '🌧️', 63: '🌧️', 65: '🌧️',
+                71: '🌨️', 73: '🌨️', 75: '🌨️',
+                80: '🌦️', 81: '🌦️', 82: '🌦️',
+                95: '⛈️', 96: '⛈️', 99: '⛈️'
+            };
+            return icons[code] || '🌤️';
+        }
+
+        // Fetch weather from Open-Meteo (FREE, no API key needed!)
+        async function fetchWeather() {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.WEATHER_LAT}&longitude=${CONFIG.WEATHER_LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Europe%2FDublin`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.current) {
+                    document.getElementById('weatherTemp').textContent = `${Math.round(data.current.temperature_2m)}°`;
+                    document.getElementById('weatherHumidity').textContent = `${data.current.relative_humidity_2m}%`;
+                    document.getElementById('weatherWind').textContent = `${Math.round(data.current.wind_speed_10m)} km/h`;
+                    document.getElementById('weatherFeels').textContent = `Feels ${Math.round(data.current.apparent_temperature)}°`;
+                    document.getElementById('weatherIcon').textContent = getWeatherIcon(data.current.weather_code);
+                }
+            } catch (error) {
+                console.error('Weather fetch error:', error);
+            }
+        }
+
+        // Fetch WHOOP prices from Supabase
+        async function fetchWhoopPrices() {
+            try {
+                const response = await fetch(
+                    `${CONFIG.SUPABASE_URL}/rest/v1/whoop_prices?select=*`,
+                    {
+                        headers: {
+                            'apikey': CONFIG.SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${CONFIG.SUPABASE_ANON_KEY}`
+                        }
+                    }
+                );
+                const data = await response.json();
+                
+                const container = document.getElementById('whoopContainer');
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    const peak = data.find(p => p.plan_name.toLowerCase() === 'peak');
+                    const life = data.find(p => p.plan_name.toLowerCase() === 'life');
+                    
+                    container.innerHTML = `
+                        <div class="whoop-card peak">
+                            <div class="whoop-plan-name">Peak</div>
+                            <div class="whoop-price">€${peak ? peak.starting_price : '--'}</div>
+                            <div class="whoop-unit">${peak?.price_unit || 'per year'}</div>
+                            <div class="whoop-updated">${peak ? formatDate(peak.updated_at) : ''}</div>
+                        </div>
+                        <div class="whoop-card life">
+                            <div class="whoop-plan-name">Life</div>
+                            <div class="whoop-price">€${life ? life.starting_price : '--'}</div>
+                            <div class="whoop-unit">${life?.price_unit || 'per year'}</div>
+                            <div class="whoop-updated">${life ? formatDate(life.updated_at) : ''}</div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <div class="empty-state-icon">⌚</div>
+                            <div>No WHOOP data yet</div>
+                            <div style="font-size: 12px; margin-top: 8px;">Run your N8N workflow to populate data</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('WHOOP fetch error:', error);
+                document.getElementById('whoopContainer').innerHTML = `
+                    <div class="error-message" style="grid-column: 1/-1;">
+                        Failed to load WHOOP prices<br>
+                        <small style="opacity: 0.7;">${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Fetch Daft listings from Supabase
+        async function fetchListings() {
+            try {
+                const response = await fetch(
+                    `${CONFIG.SUPABASE_URL}/rest/v1/daft_listings?is_active=eq.true&order=price.asc&limit=10`,
+                    {
+                        headers: {
+                            'apikey': CONFIG.SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${CONFIG.SUPABASE_ANON_KEY}`
+                        }
+                    }
+                );
+                const data = await response.json();
+                
+                const container = document.getElementById('listingsContainer');
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    // Update stats
+                    const prices = data.filter(l => l.price).map(l => l.price);
+                    document.getElementById('totalListings').textContent = data.length;
+                    document.getElementById('minPrice').textContent = prices.length ? `€${Math.min(...prices).toLocaleString()}` : '--';
+                    document.getElementById('avgPrice').textContent = prices.length 
+                        ? `€${Math.round(prices.reduce((a,b) => a+b, 0) / prices.length).toLocaleString()}`
+                        : '--';
+                    
+                    // Render listings
+                    container.innerHTML = data.map(listing => {
+                        const isNew = isNewListing(listing.first_seen_at);
+                        return `
+                            <div class="listing-card">
+                                <div class="listing-header">
+                                    <div class="listing-price">€${listing.price ? listing.price.toLocaleString() : 'POA'}</div>
+                                    ${isNew ? '<span class="listing-badge new">NEW</span>' : ''}
+                                </div>
+                                <div class="listing-title">${escapeHtml(listing.title || 'Property')}</div>
+                                <div class="listing-address">${escapeHtml(listing.address || '')}</div>
+                                <div class="listing-meta">
+                                    ${listing.bedrooms ? `<span class="listing-meta-item">🛏️ ${listing.bedrooms} bed</span>` : ''}
+                                    ${listing.bathrooms ? `<span class="listing-meta-item">🚿 ${listing.bathrooms} bath</span>` : ''}
+                                    ${listing.size_sqm ? `<span class="listing-meta-item">📐 ${listing.size_sqm} m²</span>` : ''}
+                                </div>
+                                ${listing.url ? `<a href="${listing.url}" target="_blank" class="listing-link">View on Daft.ie →</a>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    document.getElementById('totalListings').textContent = '0';
+                    document.getElementById('minPrice').textContent = '--';
+                    document.getElementById('avgPrice').textContent = '--';
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🏠</div>
+                            <div>No property listings yet</div>
+                            <div style="font-size: 12px; margin-top: 8px;">Run your N8N workflow to populate data</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Listings fetch error:', error);
+                document.getElementById('listingsContainer').innerHTML = `
+                    <div class="error-message">
+                        Failed to load property listings<br>
+                        <small style="opacity: 0.7;">${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Helper functions
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function isNewListing(firstSeenAt) {
+            if (!firstSeenAt) return false;
+            const dayAgo = Date.now() - (24 * 60 * 60 * 1000);
+            return new Date(firstSeenAt).getTime() > dayAgo;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Refresh all data
+        async function refreshAll() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('loading');
+            
+            await Promise.all([
+                fetchWeather(),
+                fetchWhoopPrices(),
+                fetchListings()
+            ]);
+            
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString('en-IE');
+            btn.classList.remove('loading');
+        }
+
+        // Initial load
+        refreshAll();
+
+        // Auto-refresh every 5 minutes
+        setInterval(refreshAll, 5 * 60 * 1000);
+
+        // Pull to refresh (mobile)
+        let touchStart = 0;
+        document.addEventListener('touchstart', e => {
+            touchStart = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchmove', e => {
+            if (window.scrollY === 0 && e.touches[0].clientY > touchStart + 100) {
+                document.getElementById('pullIndicator').style.display = 'block';
+            }
+        });
+
+        document.addEventListener('touchend', e => {
+            if (document.getElementById('pullIndicator').style.display === 'block') {
+                document.getElementById('pullIndicator').style.display = 'none';
+                refreshAll();
+            }
+        });
+    </script>
+</body>
+</html>
